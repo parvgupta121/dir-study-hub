@@ -36,3 +36,7 @@ grant select, insert, update, delete on public.private_progress to authenticated
 grant select, insert, delete on public.community_notes to anon, authenticated;
 grant select, insert, delete on public.note_votes to anon, authenticated;
 grant usage, select on sequence public.community_notes_id_seq to authenticated;
+
+-- Allow signed-in authors to edit only their own public notes.
+create policy "Authors update own notes" on public.community_notes for update to authenticated using (auth.uid() = author_id) with check (auth.uid() = author_id);
+grant update on public.community_notes to authenticated;
